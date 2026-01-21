@@ -726,6 +726,25 @@ class MainWindow(QMainWindow):
         except Exception as e:
             logger.error(f"No se pudo cargar pestaña de Análisis de Tráfico: {e}", exc_info=True)
         
+        # Tab 8: Conteo por Gates
+        try:
+            logger.info("Intentando cargar pestaña de Conteo...")
+            from gui.counting_ui import CountingUI
+            logger.info("Import de CountingUI exitoso")
+            self.counting_tab = CountingUI()
+            logger.info("Instancia de CountingUI creada exitosamente")
+            self.tabs.addTab(self.counting_tab, "🔢 Conteo")
+            logger.info("Pestaña de Conteo agregada correctamente")
+        except ImportError as e:
+            logger.error(f"Error de importación al cargar pestaña de Conteo: {e}", exc_info=True)
+            import traceback
+            logger.error(f"Traceback completo:\n{traceback.format_exc()}")
+        except Exception as e:
+            logger.error(f"No se pudo cargar pestaña de Conteo: {e}", exc_info=True)
+            import traceback
+            logger.error(f"Traceback completo:\n{traceback.format_exc()}")
+            # No fallar la aplicación completa, solo registrar el error
+        
         layout.addWidget(self.tabs)
         central_widget.setLayout(layout)
     
