@@ -1,0 +1,14 @@
+{
+  "model_path": "c:\\Entrenamiento Yolo\\trafficlab_pro\\Modelos\\mejor_modelo_20260120_162229.pt",
+  "model_name": "mejor_modelo",
+  "original_path": "C:\\Entrenamiento Yolo\\trafficlab_pro\\models\\best V1.pt",
+  "user_id": "persona1",
+  "user_name": "Diego",
+  "timestamp": "20260120_162229",
+  "submitted_at": "2026-01-20T16:22:29.287971",
+  "metrics": {},
+  "map50": null,
+  "size_mb": 6.021395683288574,
+  "metadata": {},
+  "drive_file_id": "15yWEUxPFQIYx0KgFXodXzg7zyZa3aKnQ"
+}

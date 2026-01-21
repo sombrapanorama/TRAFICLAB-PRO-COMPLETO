@@ -1,0 +1,75 @@
+{
+  "team_members": {
+    "persona1": {
+      "name": "Diego",
+      "pc_id": "PC1"
+    },
+    "persona2": {
+      "name": "Ashley",
+      "pc_id": "PC2"
+    },
+    "persona3": {
+      "name": "David",
+      "pc_id": "PC3"
+    }
+  },
+  "current_user": "persona1",
+  "sync_method": "drive",
+  "sync_folder_path": "trafficlab_pro\\modelos_compartidos",
+  "model_combination_method": "weighted_average",
+  "combination_weights": null,
+  "version_history": [
+    {
+      "model_path": "modelos_compartidos\\entregados\\persona1_20260107_191707_best.pt",
+      "original_path": "C:\\Entrenamiento Yolo\\trafficlab_pro\\runs\\trafficlab_20260107_180328\\weights\\best.pt",
+      "user_id": "persona1",
+      "user_name": "Persona 1",
+      "timestamp": "20260107_191707",
+      "submitted_at": "2026-01-07T19:17:07.768506",
+      "metrics": {},
+      "map50": null,
+      "size_mb": 6.021768569946289,
+      "metadata": {}
+    },
+    {
+      "model_path": "d:\\Entrenamiento Yolo\\trafficlab_pro\\modelos_compartidos\\entregados\\persona1_20260114_182336_modelo_base.pt",
+      "original_path": "D:\\Entrenamiento Yolo\\trafficlab_pro\\models\\modelo_base.pt",
+      "user_id": "persona1",
+      "user_name": "Diego",
+      "timestamp": "20260114_182336",
+      "submitted_at": "2026-01-14T18:23:36.858772",
+      "metrics": {},
+      "map50": null,
+      "size_mb": 5.940225601196289,
+      "metadata": {}
+    },
+    {
+      "model_path": "d:\\Entrenamiento Yolo\\trafficlab_pro\\Modelos\\modelo_base_20260114_183906.pt",
+      "model_name": "modelo_base",
+      "original_path": "D:\\Entrenamiento Yolo\\trafficlab_pro\\models\\modelo_base.pt",
+      "user_id": "persona1",
+      "user_name": "Diego",
+      "timestamp": "20260114_183906",
+      "submitted_at": "2026-01-14T18:39:06.597837",
+      "metrics": {},
+      "map50": null,
+      "size_mb": 5.940225601196289,
+      "metadata": {},
+      "drive_file_id": "1W_pC-cL6HEUfB8wcAM2T0qk83AeKjLSV"
+    },
+    {
+      "model_path": "c:\\Entrenamiento Yolo\\trafficlab_pro\\Modelos\\mejor_modelo_20260120_162229.pt",
+      "model_name": "mejor_modelo",
+      "original_path": "C:\\Entrenamiento Yolo\\trafficlab_pro\\models\\best V1.pt",
+      "user_id": "persona1",
+      "user_name": "Diego",
+      "timestamp": "20260120_162229",
+      "submitted_at": "2026-01-20T16:22:29.287971",
+      "metrics": {},
+      "map50": null,
+      "size_mb": 6.021395683288574,
+      "metadata": {},
+      "drive_file_id": "15yWEUxPFQIYx0KgFXodXzg7zyZa3aKnQ"
+    }
+  ]
+}

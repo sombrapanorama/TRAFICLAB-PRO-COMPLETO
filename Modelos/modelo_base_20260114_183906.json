@@ -1,0 +1,14 @@
+{
+  "model_path": "d:\\Entrenamiento Yolo\\trafficlab_pro\\Modelos\\modelo_base_20260114_183906.pt",
+  "model_name": "modelo_base",
+  "original_path": "D:\\Entrenamiento Yolo\\trafficlab_pro\\models\\modelo_base.pt",
+  "user_id": "persona1",
+  "user_name": "Diego",
+  "timestamp": "20260114_183906",
+  "submitted_at": "2026-01-14T18:39:06.597837",
+  "metrics": {},
+  "map50": null,
+  "size_mb": 5.940225601196289,
+  "metadata": {},
+  "drive_file_id": "1W_pC-cL6HEUfB8wcAM2T0qk83AeKjLSV"
+}

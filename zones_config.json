@@ -1,0 +1,120 @@
+{
+  "zones": {
+    "zona_norte": {
+      "zone_id": "zona_norte",
+      "zone_type": "polygon",
+      "name": "Norte",
+      "points": [
+        [
+          758.2739212007505,
+          307.8
+        ],
+        [
+          1318.4240150093808,
+          651.6
+        ],
+        [
+          808.7054409005628,
+          1058.4
+        ],
+        [
+          212.5328330206379,
+          547.2
+        ]
+      ],
+      "metadata": {
+        "direction": "Norte",
+        "predefined": false,
+        "configured": true,
+        "enabled": true
+      }
+    },
+    "zona_sur": {
+      "zone_id": "zona_sur",
+      "zone_type": "polygon",
+      "name": "sur",
+      "points": [
+        [
+          1249.9812382739212,
+          118.8
+        ],
+        [
+          1370.656660412758,
+          90.0
+        ],
+        [
+          1748.8930581613508,
+          217.8
+        ],
+        [
+          1709.2682926829268,
+          284.40000000000003
+        ]
+      ],
+      "metadata": {
+        "direction": "Sur",
+        "predefined": false,
+        "configured": true,
+        "enabled": true
+      }
+    },
+    "zona_este": {
+      "zone_id": "zona_este",
+      "zone_type": "polygon",
+      "name": "Oriente",
+      "points": [
+        [
+          1125.6,
+          115.19999999999999
+        ],
+        [
+          916.7729831144464,
+          210.6
+        ],
+        [
+          643.0018761726078,
+          113.4
+        ],
+        [
+          857.3358348968105,
+          52.2
+        ]
+      ],
+      "metadata": {
+        "direction": "Este",
+        "predefined": false,
+        "configured": true,
+        "enabled": true
+      }
+    },
+    "zona_oeste": {
+      "zone_id": "zona_oeste",
+      "zone_type": "polygon",
+      "name": "OCCIDENTE",
+      "points": [
+        [
+          1588.59287054409,
+          646.2
+        ],
+        [
+          1765.1031894934333,
+          315.0
+        ],
+        [
+          1905.590994371482,
+          775.8000000000001
+        ],
+        [
+          1918.1988742964352,
+          399.6
+        ]
+      ],
+      "metadata": {
+        "direction": "Oeste",
+        "predefined": false,
+        "configured": true,
+        "enabled": true
+      }
+    }
+  }
+}
