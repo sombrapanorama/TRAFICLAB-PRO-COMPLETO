@@ -1,0 +1,157 @@
+# ============================================
+# SEGURIDAD: Archivos sensibles (CRÍTICO)
+# ============================================
+# Credenciales de Google Drive (en cualquier ubicación)
+**/credentials.json
+**/client_secret.json
+**/token.json
+credentials.json
+client_secret.json
+token.json
+*.json.bak
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+
+# Configuración local (puede contener rutas a credenciales)
+trafficlab_config.json
+**/trafficlab_config.json
+
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.spec
+*.exe
+*.app
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+.venv/
+conda-env/
+
+# ============================================
+# IDEs
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ============================================
+# Modelos y Datasets (muy pesados)
+# ============================================
+*.pt
+*.pth
+*.onnx
+*.weights
+models/
+runs/
+modelos_compartidos/
+mobile_sam.pt
+yolo11n.pt
+
+# ============================================
+# Datasets y Frames (muy pesados)
+# ============================================
+datasets_anotaciones/
+roboflow_dataset/
+Frames por validar/
+Frames Eliminados/
+Videos sin procesar/
+frames_por_asignar/
+frames_por_revision/
+dataset_backups/
+backups/
+data/training_dataset/
+data/external_datasets/downloads/
+data/external_datasets/coco_yolo/
+data/external_datasets/bdd100k_yolo/
+data/dataset_maestro/
+data/resultados_conteo/
+results/
+
+# ============================================
+# Videos (muy pesados para GitHub)
+# ============================================
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.MP4
+*.AVI
+*.MOV
+*.MKV
+calibracion_conteo/*.MP4
+calibracion_conteo/*.mp4
+calibracion_conteo/*.avi
+calibracion_conteo/*.mov
+
+# ============================================
+# Logs y temporales
+# ============================================
+*.log
+logs/
+*.tmp
+*.temp
+*.cache
+.cache/
+*.db
+*.sqlite
+trafficlab_pro.log
+test_output.txt
+
+# ============================================
+# Archivos de trabajo
+# ============================================
+*.xlsx
+*.xls
+*.csv
+*.rar
+*.zip
+*.7z
+reportes/
+reports/
+datos_trabajo/
+archivos_proyecto/
+
+# ============================================
+# Sistema
+# ============================================
+Thumbs.db
+desktop.ini
