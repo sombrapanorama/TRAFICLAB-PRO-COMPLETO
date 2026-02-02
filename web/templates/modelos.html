@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Modelos</h2>
+    <p>Modelos YOLO (runs) y de comportamiento (behavior_training). <button type="button" id="refresh-modelos" class="btn btn-secondary">Actualizar</button></p>
+</section>
+<section id="modelos-content" class="modelos-content">
+    <p class="loading">Cargando...</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadModelos() {
+    const content = document.getElementById('modelos-content');
+    content.innerHTML = '<p class="loading">Cargando...</p>';
+    const r = await fetch('/api/modelos');
+    const data = await r.json();
+    let html = '';
+    if (data.yolo && data.yolo.length) {
+        html += '<h3>Modelos YOLO</h3><table class="table"><thead><tr><th>Experimento</th><th>Ruta</th><th>mAP50</th><th>Epochs</th></tr></thead><tbody>';
+        for (const m of data.yolo) {
+            html += '<tr><td>' + (m.nombre || '-') + '</td><td><code>' + (m.ruta || '-') + '</code></td><td>' + (m.map50 != null ? m.map50 : '-') + '</td><td>' + (m.epochs != null ? m.epochs : '-') + '</td></tr>';
+        }
+        html += '</tbody></table>';
+    } else {
+        html += '<h3>Modelos YOLO</h3><p class="muted">No hay modelos best.pt en runs/.</p>';
+    }
+    if (data.comportamiento && data.comportamiento.length) {
+        html += '<h3>Modelos de comportamiento</h3><table class="table"><thead><tr><th>Versión</th><th>Ruta</th><th>Test F1</th><th>Test Accuracy</th><th>Features</th><th>Clases</th></tr></thead><tbody>';
+        for (const m of data.comportamiento) {
+            html += '<tr><td>' + (m.version || '-') + '</td><td><code>' + (m.ruta || '-') + '</code></td><td>' + (m.test_f1 != null ? m.test_f1.toFixed(4) : '-') + '</td><td>' + (m.test_accuracy != null ? m.test_accuracy.toFixed(4) : '-') + '</td><td>' + (m.n_features != null ? m.n_features : '-') + '</td><td>' + (m.n_classes != null ? m.n_classes : '-') + '</td></tr>';
+        }
+        html += '</tbody></table>';
+    } else {
+        html += '<h3>Modelos de comportamiento</h3><p class="muted">No hay modelos en behavior_training/models/.</p>';
+    }
+    content.innerHTML = html;
+}
+document.getElementById('refresh-modelos').addEventListener('click', loadModelos);
+loadModelos();
+</script>
+{% endblock %}

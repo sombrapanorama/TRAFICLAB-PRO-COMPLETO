@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Viewer de trayectorias</h2>
+    <p id="viewer-video-id" class="muted">Cargando video...</p>
+    <p><a href="/trayectorias" class="btn btn-secondary">Volver al explorador</a></p>
+</section>
+<div class="viewer-layout">
+    <aside class="viewer-panel" id="panel-left">
+        <h3>Metadata</h3>
+        <div id="meta-content">-</div>
+        <h3>Tracks</h3>
+        <p><label>Orden <select id="order-tracks"><option value="track_id_asc">ID asc</option><option value="trajectory_length_desc">Longitud desc</option></select></label></p>
+        <div id="tracks-list" class="tracks-list">Cargando...</div>
+    </aside>
+    <div class="viewer-panel" style="flex:1; min-width:0;">
+        <h3>Canvas (x,y píxeles; origen top-left, Y abajo)</h3>
+        <div class="viewer-canvas-wrap">
+            <canvas id="traj-canvas" width="800" height="500"></canvas>
+        </div>
+        <p class="muted" style="margin-top:0.5rem;"><span id="canvas-info">Selecciona un track</span></p>
+    </div>
+    <aside class="viewer-panel" id="panel-right">
+        <h3>Inspector</h3>
+        <div id="inspector-content" class="inspector-stats">
+            <p class="muted">Selecciona un track en la lista.</p>
+        </div>
+    </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function() {
+    const params = new URLSearchParams(window.location.search);
+    const videoId = params.get('video_id');
+    if (!videoId) {
+        document.getElementById('viewer-video-id').textContent = 'Falta ?video_id= en la URL.';
+        document.getElementById('panel-left').innerHTML = '<p class="error">Añade video_id desde el explorador.</p>';
+        return;
+    }
+
+    document.getElementById('viewer-video-id').textContent = 'Video: ' + videoId;
+
+    const API = '/api/videos/' + encodeURIComponent(videoId);
+    let meta = null;
+    let tracksCache = [];
+    let selectedTrackId = null;
+    let pointsData = []; // { track_id, class_id, class_name, points }
+
+    async function fetchJson(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.statusText);
+        return r.json();
+    }
+
+    async function loadMeta() {
+        meta = await fetchJson(API);
+        const el = document.getElementById('meta-content');
+        let html = '<dl class="inspector-stats">';
+        html += '<dt>FPS</dt><dd>' + (meta.fps != null ? Number(meta.fps).toFixed(2) : '-') + '</dd>';
+        html += '<dt>Total trayectorias</dt><dd>' + (meta.total_trayectorias != null ? meta.total_trayectorias : '-') + '</dd>';
+        html += '<dt>Total conteo</dt><dd>' + (meta.total_conteo != null ? meta.total_conteo : '-') + '</dd>';
+        if (meta.conteo_por_clase && Object.keys(meta.conteo_por_clase).length) {
+            html += '<dt>Por clase</dt><dd><pre style="margin:0; font-size:0.8rem;">' + JSON.stringify(meta.conteo_por_clase) + '</pre></dd>';
+        }
+        html += '<dt>Origen</dt><dd>' + (meta.aggregate_source || '-') + '</dd>';
+        html += '</dl>';
+        el.innerHTML = html;
+    }
+
+    async function loadTracks() {
+        const order = document.getElementById('order-tracks').value;
+        const data = await fetchJson(API + '/tracks?limit=200&offset=0&order=' + order);
+        tracksCache = data.tracks || [];
+        const wrap = document.getElementById('tracks-list');
+        if (tracksCache.length === 0) {
+            wrap.innerHTML = '<p class="muted">Sin tracks.</p>';
+            return;
+        }
+        let html = '';
+        tracksCache.forEach(t => {
+            const cls = t.track_id === selectedTrackId ? ' track-list-item selected' : ' track-list-item';
+            html += '<div class="' + cls + '" data-track-id="' + t.track_id + '">ID ' + t.track_id + ' &ndash; ' + (t.class_name || '') + ' (' + t.trajectory_length + ' pts)</div>';
+        });
+        wrap.innerHTML = html;
+        wrap.querySelectorAll('.track-list-item').forEach(el => {
+            el.addEventListener('click', function() {
+                selectTrack(parseInt(this.dataset.trackId, 10));
+            });
+        });
+    }
+
+    function selectTrack(trackId) {
+        selectedTrackId = trackId;
+        document.querySelectorAll('.track-list-item').forEach(el => {
+            el.classList.toggle('selected', parseInt(el.dataset.trackId, 10) === trackId);
+        });
+        loadPointsForTrack(trackId);
+        const t = tracksCache.find(x => x.track_id === trackId);
+        if (t) {
+            document.getElementById('inspector-content').innerHTML =
+                '<dl class="inspector-stats"><dt>Track ID</dt><dd>' + t.track_id + '</dd><dt>Clase</dt><dd>' + (t.class_name || '') + ' (id ' + t.class_id + ')</dd><dt>Puntos</dt><dd>' + t.trajectory_length + '</dd><dt>Longitud</dt><dd>' + t.trajectory_length + ' pts</dd></dl>';
+        }
+    }
+
+    async function loadPointsForTrack(trackId) {
+        try {
+            const data = await fetchJson(API + '/tracks/' + trackId + '/points?resolution=preview');
+            pointsData = [{ track_id: data.track_id, class_id: data.class_id, class_name: data.class_name, points: data.points }];
+            drawCanvas();
+            document.getElementById('canvas-info').textContent = 'Track ' + trackId + ': ' + (data.points ? data.points.length : 0) + ' puntos (preview)';
+        } catch (e) {
+            document.getElementById('canvas-info').textContent = 'Error: ' + e.message;
+            pointsData = [];
+            drawCanvas();
+        }
+    }
+
+    function drawCanvas() {
+        const canvas = document.getElementById('traj-canvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = '#0f1419';
+        ctx.fillRect(0, 0, w, h);
+
+        if (!pointsData || pointsData.length === 0) return;
+
+        const allPoints = [];
+        pointsData.forEach(tr => { (tr.points || []).forEach(p => allPoints.push(p)); });
+        if (allPoints.length === 0) return;
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        allPoints.forEach(p => {
+            minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+            minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+        });
+        const pad = 20;
+        const rangeX = maxX - minX || 1;
+        const rangeY = maxY - minY || 1;
+        const scale = Math.min((w - 2 * pad) / rangeX, (h - 2 * pad) / rangeY);
+
+        const colors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#a371f7'];
+        pointsData.forEach((tr, idx) => {
+            const pts = tr.points || [];
+            if (pts.length < 2) return;
+            ctx.strokeStyle = colors[idx % colors.length];
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            const x0 = pad + (pts[0].x - minX) * scale;
+            const y0 = pad + (pts[0].y - minY) * scale;
+            ctx.moveTo(x0, y0);
+            for (let i = 1; i < pts.length; i++) {
+                ctx.lineTo(pad + (pts[i].x - minX) * scale, pad + (pts[i].y - minY) * scale);
+            }
+            ctx.stroke();
+        });
+    }
+
+    document.getElementById('order-tracks').addEventListener('change', loadTracks);
+
+    (async function init() {
+        try {
+            await loadMeta();
+            await loadTracks();
+        } catch (e) {
+            document.getElementById('panel-left').innerHTML = '<p class="error">' + e.message + '</p>';
+        }
+    })();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Comparación de aforos</h2>
+    <p>Videos con aforo manual vs conteo IA. Descarga el informe para comparar uno por uno.</p>
+    <div class="plan-maestro-box" style="background: var(--surface); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 1rem; margin: 1rem 0; font-size: 0.9rem;">
+        <h3 style="margin: 0 0 0.5rem;">Plan maestro (flujo de validación)</h3>
+        <ol style="margin: 0; padding-left: 1.25rem; color: var(--muted);">
+            <li><strong>Fase 1–3</strong>: Actualizar índice, auditar, estado.</li>
+            <li><strong>Fase 4</strong>: Entrenar modelo de comportamiento (RF/LSTM) con <code>behavior_samples.parquet</code>.</li>
+            <li><strong>Conteos</strong>: Los conteos están en <code>data/resultados_conteo</code> (de procesamiento previo o Conteo web).</li>
+            <li><strong>Fase 5</strong>: Comparar conteos con aforos manuales → Factor K (<code>validar_modelo_factor_k.py</code>). Reportes en <code>results/validation/</code>.</li>
+            <li><strong>Validar comportamientos</strong>: Métricas del modelo (Fase 4) en <a href="/modelos">Modelos</a> y en <code>data/unified_database/behavior_training/stats/</code>.</li>
+        </ol>
+        <p style="margin: 0.75rem 0 0;"><a href="/pipeline">Ejecutar pipeline</a> (incluir Fase 5 y marcar “usar conteos existentes” para Factor K).</p>
+    </div>
+    <p>
+        <button type="button" id="refresh-comparacion" class="btn btn-secondary">Actualizar</button>
+        <a href="/api/aforos/comparacion/export?format=csv" class="btn btn-primary" id="btn-csv">Descargar CSV</a>
+        <a href="/api/aforos/comparacion/export?format=json" class="btn btn-primary" id="btn-json">Descargar JSON</a>
+    </p>
+</section>
+<section id="resumen-aforos" class="resumen-aforos" style="margin-bottom:1rem;">
+    <p class="loading">Cargando...</p>
+</section>
+<section id="tabla-comparacion-wrap" class="videos-table-wrap">
+    <p class="loading">Cargando...</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const API_COMPARACION = '/api/aforos/comparacion';
+
+function escapeHtml(s) {
+    if (s == null) return '';
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+}
+
+async function loadComparacion() {
+    const wrap = document.getElementById('tabla-comparacion-wrap');
+    const resumen = document.getElementById('resumen-aforos');
+    wrap.innerHTML = '<p class="loading">Cargando...</p>';
+    resumen.innerHTML = '<p class="loading">Cargando...</p>';
+    try {
+        const r = await fetch(API_COMPARACION);
+        if (!r.ok) throw new Error(r.statusText);
+        const data = await r.json();
+        const items = data.items || [];
+        const total = data.total_con_aforo || 0;
+        const comparables = data.comparables || 0;
+        const sinConteo = data.sin_conteo || 0;
+
+        resumen.innerHTML = '<p class="muted"><strong>' + total + '</strong> videos con aforo manual. ' +
+            '<strong>' + comparables + '</strong> comparables (tienen conteo IA). ' +
+            '<strong>' + sinConteo + '</strong> sin resultado de conteo aún.</p>';
+
+        if (items.length === 0) {
+            wrap.innerHTML = '<p class="muted">No hay videos con aforo manual. Añade aforos en <code>data/validation/aforos_manuales_simples.json</code> y ejecuta <code>python scripts/actualizar_indice_videos.py</code>.</p>';
+            return;
+        }
+
+        let html = '<table class="table tray-table"><thead><tr>';
+        html += '<th>video_id</th><th>Conteo IA</th><th>Aforo manual</th><th>Diferencia</th><th>%</th><th>Comparable</th><th>Ver trayectorias</th>';
+        html += '</tr></thead><tbody>';
+        items.forEach(function(it) {
+            const diff = it.diferencia != null ? it.diferencia : '—';
+            const pct = it.diferencia_pct != null ? it.diferencia_pct + '%' : '—';
+            const conteoIa = it.total_conteo != null ? it.total_conteo : '—';
+            const comparable = it.comparable ? '<span class="badge badge-ok">Sí</span>' : '<span class="badge">No (sin conteo)</span>';
+            const viewerUrl = '/trayectorias/viewer?video_id=' + encodeURIComponent(it.video_id);
+            const linkTray = it.pkl_readable ? '<a href="' + viewerUrl + '" class="btn btn-small">Ver</a>' : '—';
+            html += '<tr>';
+            html += '<td><code>' + escapeHtml(it.video_id) + '</code></td>';
+            html += '<td>' + escapeHtml(conteoIa) + '</td>';
+            html += '<td>' + escapeHtml(it.aforo_manual) + '</td>';
+            html += '<td>' + escapeHtml(diff) + '</td>';
+            html += '<td>' + escapeHtml(pct) + '</td>';
+            html += '<td>' + comparable + '</td>';
+            html += '<td>' + linkTray + '</td>';
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+    } catch (e) {
+        wrap.innerHTML = '<p class="error">Error: ' + escapeHtml(e.message) + '</p>';
+        resumen.innerHTML = '';
+    }
+}
+
+document.getElementById('refresh-comparacion').addEventListener('click', loadComparacion);
+loadComparacion();
+</script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Pipeline de entrenamiento</h2>
+    <p>Ejecuta las fases del runbook (índice, auditoría, estado, entrenar modelo, opcional Factor K). La ejecución se lanza en segundo plano.</p>
+</section>
+<section class="form-section">
+    <form id="pipeline-form" class="form">
+        <div class="form-group">
+            <label for="fases">Fases</label>
+            <select id="fases" name="fases">
+                <option value="1,2,3,4">1, 2, 3, 4</option>
+                <option value="1,2,3,4,5">1, 2, 3, 4, 5 (incluir Factor K)</option>
+                <option value="1,2,3,5">1, 2, 3, 5 (solo índice, auditoría, estado, Factor K)</option>
+                <option value="1,2,3">1, 2, 3 (sin entrenar)</option>
+                <option value="1,2">1, 2</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="entrenamiento">Entrenamiento (Fase 4)</label>
+            <select id="entrenamiento" name="entrenamiento">
+                <option value="rf">RandomForest (rf)</option>
+                <option value="lstm">LSTM</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="sin_entrenamiento" name="sin_entrenamiento">
+                Omitir Fase 4 (no entrenar modelo)
+            </label>
+        </div>
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="usar_conteos_existentes" name="usar_conteos_existentes">
+                Fase 5: usar conteos existentes (data/resultados_conteo, no ejecutar modelo)
+            </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Ejecutar pipeline</button>
+    </form>
+    <div id="pipeline-result" class="result" aria-live="polite"></div>
+</section>
+<p><a href="/estado">Ver estado del sistema</a> para refrescar después de ejecutar.</p>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('pipeline-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const resultEl = document.getElementById('pipeline-result');
+    resultEl.textContent = 'Iniciando...';
+    resultEl.className = 'result result-pending';
+    const fases = document.getElementById('fases').value;
+    const entrenamiento = document.getElementById('entrenamiento').value;
+    const sin_entrenamiento = document.getElementById('sin_entrenamiento').checked;
+    const usar_conteos_existentes = document.getElementById('usar_conteos_existentes').checked;
+    const params = new URLSearchParams({ fases, entrenamiento, sin_entrenamiento: String(sin_entrenamiento), usar_conteos_existentes: String(usar_conteos_existentes) });
+    try {
+        const r = await fetch('/api/pipeline/run?' + params, { method: 'POST' });
+        const data = await r.json();
+        resultEl.textContent = data.status === 'started' ? 'Pipeline iniciado (job: ' + (data.job_id || '-') + '). Revisa la consola del servidor o la sección Últimos trabajos en Inicio.' : JSON.stringify(data);
+        resultEl.className = 'result result-ok';
+    } catch (err) {
+        resultEl.textContent = 'Error: ' + err.message;
+        resultEl.className = 'result result-error';
+    }
+});
+</script>
+{% endblock %}

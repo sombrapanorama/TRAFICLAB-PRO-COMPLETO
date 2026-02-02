@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Explorador de videos</h2>
+    <p>Lista de videos indexados con trayectorias. Origen: índice (metadata indexada, puntos bajo demanda).</p>
+    <p>
+        <label><input type="checkbox" id="filter-pkl" /> Solo con PKL</label>
+        <button type="button" id="refresh-list" class="btn btn-secondary">Actualizar lista</button>
+    </p>
+</section>
+<section id="videos-table-wrap" class="videos-table-wrap">
+    <p class="loading">Cargando...</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const API_VIDEOS = '/api/videos';
+
+async function loadVideos(filterPkl) {
+    const wrap = document.getElementById('videos-table-wrap');
+    wrap.innerHTML = '<p class="loading">Cargando...</p>';
+    try {
+        let url = API_VIDEOS + '?limit=100&offset=0';
+        if (filterPkl) url += '&tiene_pkl=true';
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.statusText);
+        const data = await r.json();
+        const videos = data.videos || [];
+        const total = data.total || 0;
+        if (videos.length === 0) {
+            wrap.innerHTML = '<p class="muted">No hay videos. Ejecuta <code>python scripts/actualizar_indice_videos.py</code>.</p>';
+            return;
+        }
+        let html = '<p class="muted">Total: ' + total + ' videos</p>';
+        html += '<table class="table tray-table"><thead><tr>';
+        html += '<th>video_id</th><th>updated_at</th><th>trayectorias</th><th>conteo</th><th>fps</th><th>origen</th><th>badges</th><th></th>';
+        html += '</tr></thead><tbody>';
+        videos.forEach(v => {
+            const badges = [];
+            if (v.pkl_readable) badges.push('<span class="badge badge-ok">PKL</span>');
+            if (v.tiene_behavior) badges.push('<span class="badge">behavior</span>');
+            if (v.tiene_features) badges.push('<span class="badge">features</span>');
+            if (v.en_behavior_samples) badges.push('<span class="badge">samples</span>');
+            const viewerUrl = '/trayectorias/viewer?video_id=' + encodeURIComponent(v.video_id);
+            html += '<tr>';
+            html += '<td><code>' + escapeHtml(v.video_id) + '</code></td>';
+            html += '<td>' + (v.updated_at ? v.updated_at.slice(0, 19) : '-') + '</td>';
+            html += '<td>' + (v.total_trayectorias != null ? v.total_trayectorias : '-') + '</td>';
+            html += '<td>' + (v.total_conteo != null ? v.total_conteo : '-') + '</td>';
+            html += '<td>' + (v.fps != null ? Number(v.fps).toFixed(1) : '-') + '</td>';
+            html += '<td><span class="source">' + escapeHtml(v.aggregate_source || '-') + '</span></td>';
+            html += '<td>' + (badges.length ? badges.join(' ') : '-') + '</td>';
+            html += '<td><a href="' + viewerUrl + '" class="btn btn-small">Ver trayectorias</a></td>';
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+    } catch (e) {
+        wrap.innerHTML = '<p class="error">Error: ' + escapeHtml(e.message) + '</p>';
+    }
+}
+
+function escapeHtml(s) {
+    if (s == null) return '';
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+}
+
+document.getElementById('filter-pkl').addEventListener('change', function() { loadVideos(this.checked); });
+document.getElementById('refresh-list').addEventListener('click', function() { loadVideos(document.getElementById('filter-pkl').checked); });
+loadVideos(false);
+</script>
+{% endblock %}

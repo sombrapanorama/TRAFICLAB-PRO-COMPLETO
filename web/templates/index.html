@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="hero">
+    <h2>Bienvenido</h2>
+    <p>Gestiona el pipeline de entrenamiento, el estado del sistema y el conteo desde el navegador.</p>
+</section>
+<section id="ultimos-jobs" class="ultimos-jobs" style="margin-bottom:1.5rem;">
+    <h3>Últimos trabajos</h3>
+    <p class="loading">Cargando...</p>
+</section>
+<section class="cards">
+    <a href="/pipeline" class="card">
+        <h3>Pipeline de entrenamiento</h3>
+        <p>Ejecutar fases 1&ndash;4: índice, auditoría, estado y entrenamiento del modelo de comportamiento.</p>
+    </a>
+    <a href="/estado" class="card">
+        <h3>Estado del sistema</h3>
+        <p>Ver resumen del índice de videos, auditoría y últimos errores.</p>
+    </a>
+    <a href="/modelos" class="card">
+        <h3>Modelos</h3>
+        <p>Listar modelos YOLO (runs) y de comportamiento (behavior_training).</p>
+    </a>
+    <a href="/conteo" class="card">
+        <h3>Conteo</h3>
+        <p>Elegir video y modelo, lanzar conteo en segundo plano y ver resultado.</p>
+    </a>
+    <a href="/entrenamiento" class="card">
+        <h3>Entrenamiento YOLO</h3>
+        <p>Lanzar entrenamiento YOLO y ver estado o log.</p>
+    </a>
+    <a href="/trayectorias" class="card">
+        <h3>Trayectorias</h3>
+        <p>Explorar videos indexados, listar tracks y visualizar trayectorias en el plano 2D.</p>
+    </a>
+    <a href="/aforos" class="card">
+        <h3>Comparación de aforos</h3>
+        <p>Ver conteo IA vs aforo manual por video y descargar informe CSV/JSON para comparar uno por uno.</p>
+    </a>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(async function() {
+    const el = document.getElementById('ultimos-jobs');
+    if (!el) return;
+    try {
+        const r = await fetch('/api/jobs?limit=5');
+        const data = await r.json();
+        const jobs = data.jobs || [];
+        if (jobs.length === 0) { el.innerHTML = '<h3>Últimos trabajos</h3><p class="muted">Aún no hay trabajos.</p>'; return; }
+        let html = '<h3>Últimos trabajos</h3><ul class="jobs-list">';
+        jobs.forEach(j => { html += '<li>' + (j.tipo || '') + ' ' + (j.id || '') + ' &ndash; ' + (j.estado || '') + ' <small>' + (j.started_at || '') + '</small></li>'; });
+        html += '</ul>';
+        el.innerHTML = html;
+    } catch (e) { el.innerHTML = '<h3>Últimos trabajos</h3><p class="muted">No disponible.</p>'; }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,358 @@
+/* TrafficLab Pro - Estilos web */
+:root {
+    --bg: #0f1419;
+    --surface: #1a2332;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --success: #3fb950;
+    --warning: #d29922;
+    --error: #f85149;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background: var(--surface);
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.nav {
+    margin-bottom: 0.5rem;
+}
+
+.nav a {
+    color: var(--accent);
+    text-decoration: none;
+    margin-right: 1rem;
+}
+
+.nav a:hover {
+    text-decoration: underline;
+}
+
+.logo {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.main {
+    flex: 1;
+    padding: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.footer {
+    padding: 1rem 1.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+
+.hero {
+    margin-bottom: 2rem;
+}
+
+.hero h2 {
+    margin-top: 0;
+}
+
+.hero p {
+    color: var(--muted);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px;
+    padding: 1.25rem;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s;
+}
+
+.card:hover {
+    border-color: var(--accent);
+}
+
+.card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+}
+
+.card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.page-header h2 {
+    margin-top: 0;
+}
+
+.page-header p {
+    color: var(--muted);
+}
+
+.form-section {
+    margin-bottom: 1.5rem;
+}
+
+.form {
+    max-width: 400px;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.form-group select {
+    width: 100%;
+    padding: 0.5rem;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 6px;
+    color: var(--text);
+}
+
+.form-group input[type="checkbox"] {
+    margin-right: 0.5rem;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
+
+.btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,.15);
+}
+
+.btn-secondary:hover {
+    border-color: var(--accent);
+}
+
+.result {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.result-pending {
+    background: rgba(210, 153, 34, 0.15);
+    color: var(--warning);
+}
+
+.result-ok {
+    background: rgba(63, 185, 80, 0.15);
+    color: var(--success);
+}
+
+.result-error {
+    background: rgba(248, 81, 73, 0.15);
+    color: var(--error);
+}
+
+.estado-content {
+    min-height: 120px;
+}
+
+.loading {
+    color: var(--muted);
+}
+
+.estado-dl {
+    margin: 0;
+}
+
+.estado-dl dt {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.estado-dl dd {
+    margin: 0.25rem 0 0;
+}
+
+.estado-dl pre {
+    background: var(--surface);
+    padding: 0.75rem;
+    border-radius: 6px;
+    overflow: auto;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.estado-dl .message {
+    color: var(--warning);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.modelos-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.modelos-content h3:first-child {
+    margin-top: 0;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.table th,
+.table td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.table th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.table code {
+    font-size: 0.85rem;
+}
+
+.ultimos-jobs h3 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.jobs-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.jobs-list li {
+    margin-bottom: 0.25rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.75rem;
+    border-radius: 4px;
+    background: rgba(255,255,255,.1);
+    color: var(--muted);
+}
+.badge-ok {
+    background: rgba(63, 185, 80, 0.2);
+    color: var(--success);
+}
+.btn-small {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.85rem;
+    text-decoration: none;
+    display: inline-block;
+}
+.error {
+    color: var(--error);
+}
+
+/* Viewer trayectorias: layout 3 columnas */
+.viewer-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr 240px;
+    gap: 1rem;
+    min-height: 70vh;
+}
+.viewer-panel {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 1rem;
+    overflow: auto;
+}
+.viewer-panel h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+}
+.viewer-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+}
+.viewer-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    border-radius: 8px;
+}
+.inspector-stats {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.inspector-stats dt { margin-top: 0.5rem; }
+.inspector-stats dd { margin: 0.15rem 0 0; }
+.track-list-item {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+.track-list-item:hover { background: rgba(255,255,255,.04); }
+.track-list-item.selected { background: rgba(88, 166, 255, 0.15); }

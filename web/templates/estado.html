@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Estado del sistema</h2>
+    <p>Resumen del índice de videos, auditoría y últimos errores. <button type="button" id="refresh-estado" class="btn btn-secondary">Actualizar estado</button></p>
+</section>
+<section id="estado-content" class="estado-content">
+    <p class="loading">Cargando...</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadEstado(refresh) {
+    const content = document.getElementById('estado-content');
+    content.innerHTML = '<p class="loading">Cargando...</p>';
+    const q = refresh ? '?refresh=true' : '';
+    const r = await fetch('/api/estado' + q);
+    const data = await r.json();
+    let html = '<dl class="estado-dl">';
+    html += '<dt>Timestamp</dt><dd>' + (data.timestamp || '-') + '</dd>';
+    if (data.resumen_indice && Object.keys(data.resumen_indice).length) {
+        html += '<dt>Índice</dt><dd><pre>' + JSON.stringify(data.resumen_indice, null, 2) + '</pre></dd>';
+    }
+    if (data.resumen_auditoria && Object.keys(data.resumen_auditoria).length) {
+        html += '<dt>Auditoría</dt><dd><pre>' + JSON.stringify(data.resumen_auditoria, null, 2) + '</pre></dd>';
+    }
+    if (data.message) html += '<dd class="message">' + String(data.message).replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</dd>';
+    html += '</dl>';
+    content.innerHTML = html;
+}
+document.getElementById('refresh-estado').addEventListener('click', () => loadEstado(true));
+loadEstado(false);
+</script>
+{% endblock %}

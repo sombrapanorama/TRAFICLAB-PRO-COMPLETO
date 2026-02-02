@@ -1,0 +1,9 @@
+{
+  "video": "D:\\TraficLabPro\\version 1\\GX010665.MP4",
+  "modelo": "D:\\TraficLabPro\\models\\best V1.pt",
+  "timestamp": "2026-01-22T12:32:35.932581",
+  "tiempo_procesamiento_segundos": 478.64,
+  "duracion_video_segundos": 0.0,
+  "total_vehiculos": 0,
+  "conteos_por_clase": {}
+}

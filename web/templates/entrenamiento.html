@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Entrenamiento YOLO</h2>
+    <p>Lanzar entrenamiento desde un checkpoint en segundo plano y ver estado.</p>
+</section>
+<section id="entrenamiento-content" class="entrenamiento-content">
+    <p class="loading">Cargando...</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadEntrenamiento() {
+    const content = document.getElementById('entrenamiento-content');
+    content.innerHTML = '<p class="loading">Cargando...</p>';
+    try {
+        const [statusRes, modelosRes] = await Promise.all([
+            fetch('/api/entrenamiento/status'),
+            fetch('/api/modelos')
+        ]);
+        const statusData = await statusRes.json();
+        const modelosData = await modelosRes.json();
+        let html = '<p><strong>Estado:</strong> ' + (statusData.estado || 'no_iniciado') + (statusData.job_id ? ' (job ' + statusData.job_id + ')' : '') + '</p>';
+        html += '<form id="entrenamiento-form" class="form"><div class="form-group"><label for="checkpoint">Checkpoint (ruta a last.pt o best.pt)</label><select id="checkpoint" name="checkpoint"></select></div><div class="form-group"><label for="epochs">Epochs (opcional)</label><input type="number" id="epochs" name="epochs" min="1" placeholder="vacío"></div><button type="submit" class="btn btn-primary">Lanzar entrenamiento</button></form><div id="entrenamiento-result" class="result" aria-live="polite"></div>';
+        content.innerHTML = html;
+        const checkpointSelect = document.getElementById('checkpoint');
+        (modelosData.yolo || []).forEach(m => {
+            const ruta = m.ruta_absoluta || m.ruta || '';
+            const lastPt = ruta.replace(/best\.pt$/i, 'last.pt');
+            const o = document.createElement('option');
+            o.value = lastPt;
+            o.textContent = (m.nombre || m.ruta) + ' (last.pt)';
+            checkpointSelect.appendChild(o);
+        });
+        if (!(modelosData.yolo && modelosData.yolo.length)) { checkpointSelect.innerHTML = ''; const o = document.createElement('option'); o.value = ''; o.textContent = 'No hay modelos en runs/ (indica ruta a last.pt en la API)'; checkpointSelect.appendChild(o); }
+        document.getElementById('entrenamiento-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resultEl = document.getElementById('entrenamiento-result');
+            resultEl.textContent = 'Iniciando...';
+            resultEl.className = 'result result-pending';
+            const checkpoint = document.getElementById('checkpoint').value.trim();
+            const epochsVal = document.getElementById('epochs').value;
+            const epochs = epochsVal ? parseInt(epochsVal, 10) : null;
+            if (!checkpoint) { resultEl.textContent = 'Indica un checkpoint (ruta a last.pt).'; resultEl.className = 'result result-error'; return; }
+            try {
+                const r = await fetch('/api/entrenamiento/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ checkpoint, epochs }) });
+                const data = await r.json();
+                if (data.job_id) { resultEl.textContent = 'Entrenamiento iniciado: job ' + data.job_id + '. Revisa estado en esta página.'; resultEl.className = 'result result-ok'; loadEntrenamiento(); } else {
+                    const errMsg = typeof data.detail === 'string' ? data.detail : (Array.isArray(data.detail) && data.detail[0]?.msg) ? data.detail[0].msg : JSON.stringify(data);
+                    resultEl.textContent = errMsg;
+                    resultEl.className = 'result result-error';
+                }
+            } catch (err) { resultEl.textContent = 'Error: ' + err.message; resultEl.className = 'result result-error'; }
+        });
+    } catch (err) {
+        content.innerHTML = '<p class="muted">Error al cargar. Usa la GUI o scripts/continuar_entrenamiento.py.</p>';
+    }
+}
+loadEntrenamiento();
+</script>
+{% endblock %}

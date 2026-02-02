@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+    <h2>Conteo</h2>
+    <p>Elegir video y modelo, lanzar conteo en segundo plano y ver progreso o resultado.</p>
+</section>
+<section id="conteo-content" class="conteo-content">
+    <p class="loading">Cargando opciones...</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+async function loadConteo() {
+    const content = document.getElementById('conteo-content');
+    content.innerHTML = '<p class="loading">Cargando...</p>';
+    try {
+        const [modelosRes, videosRes] = await Promise.all([
+            fetch('/api/modelos'),
+            fetch('/api/conteo/videos').catch(() => ({ ok: false }))
+        ]);
+        const modelosData = await modelosRes.json();
+        let html = '<form id="conteo-form" class="form"><div class="form-group"><label for="video">Video</label><select id="video" name="video"></select></div><div class="form-group"><label for="modelo">Modelo YOLO</label><select id="modelo" name="modelo"></select></div><button type="submit" class="btn btn-primary">Ejecutar conteo</button></form><div id="conteo-result" class="result" aria-live="polite"></div>';
+        content.innerHTML = html;
+        const videoSelect = document.getElementById('video');
+        const modeloSelect = document.getElementById('modelo');
+        if (videosRes.ok) {
+            const videosData = await videosRes.json();
+            const list = videosData.videos || [];
+            list.forEach(v => { const o = document.createElement('option'); o.value = v.path || v; o.textContent = v.name || v.path || v; videoSelect.appendChild(o); });
+            if (!list.length) videoSelect.innerHTML = '<option value="">Añade videos en data/videos_entrenamiento</option>';
+        } else {
+            videoSelect.innerHTML = '<option value="">(No hay videos; revisa data/videos_entrenamiento)</option>';
+        }
+        const yoloList = modelosData.yolo || [];
+        yoloList.forEach(m => { const o = document.createElement('option'); o.value = m.ruta_absoluta || m.ruta; o.textContent = m.nombre || m.ruta; modeloSelect.appendChild(o); });
+        if (!yoloList.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'No hay modelos YOLO en runs/'; modeloSelect.appendChild(o); }
+        document.getElementById('conteo-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resultEl = document.getElementById('conteo-result');
+            resultEl.textContent = 'Iniciando...';
+            resultEl.className = 'result result-pending';
+            const video = document.getElementById('video').value;
+            const modelo = document.getElementById('modelo').value;
+            if (!video) { resultEl.textContent = 'Elige un video.'; resultEl.className = 'result result-error'; return; }
+            try {
+                const r = await fetch('/api/conteo/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ video_path: video, modelo: modelo || null }) });
+                const data = await r.json();
+                if (data.job_id) {
+                    resultEl.innerHTML = 'Job <strong>' + data.job_id + '</strong> iniciado. <a href="#" id="conteo-status-link">Ver estado del job</a>';
+                    resultEl.className = 'result result-ok';
+                    document.getElementById('conteo-status-link').addEventListener('click', async (ev) => {
+                        ev.preventDefault();
+                        const sr = await fetch('/api/conteo/status/' + data.job_id);
+                        const sdata = await sr.json();
+                        resultEl.innerHTML = 'Job ' + data.job_id + ': ' + (sdata.status || '') + (sdata.result ? ' | Total: ' + (sdata.result.total_vehiculos || '-') : '') + ' <pre style="font-size:0.85rem;max-height:200px;overflow:auto">' + JSON.stringify(sdata, null, 2) + '</pre>';
+                        resultEl.className = 'result result-ok';
+                    });
+                } else {
+                    const errMsg = typeof data.detail === 'string' ? data.detail : (Array.isArray(data.detail) && data.detail[0]?.msg) ? data.detail[0].msg : JSON.stringify(data);
+                    resultEl.textContent = errMsg;
+                    resultEl.className = 'result result-error';
+                }
+            } catch (err) { resultEl.textContent = 'Error: ' + err.message; resultEl.className = 'result result-error'; }
+        });
+    } catch (err) {
+        content.innerHTML = '<p class="muted">Conteo requiere API de videos y /api/conteo/run. Si no existe script headless, usa la GUI o CLI.</p>';
+    }
+}
+loadConteo();
+</script>
+{% endblock %}
